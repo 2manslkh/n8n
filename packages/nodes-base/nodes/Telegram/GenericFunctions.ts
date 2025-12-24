@@ -256,23 +256,33 @@ export function getSecretToken(this: IHookFunctions | IWebhookFunctions) {
 
 export function createSendAndWaitMessageBody(context: IExecuteFunctions) {
 	const chat_id = context.getNodeParameter('chatId', 0) as string;
+	const sendAndWaitOptions = context.getNodeParameter('sendAndWaitOptions', 0, {}) as {
+		message_thread_id?: number;
+		parse_mode?: string;
+	};
 
 	const config = getSendAndWaitConfig(context);
+	const parseMode = sendAndWaitOptions.parse_mode || 'Markdown';
 	let text = config.message;
 
 	if (config.appendAttribution !== false) {
 		const instanceId = context.getInstanceId();
 		const attributionText = 'This message was sent automatically with ';
 		const link = createUtmCampaignLink('n8n-nodes-base.telegram', instanceId);
-		text = `${text}\n\n_${attributionText}_[n8n](${link})`;
+
+		if (parseMode === 'HTML') {
+			text = `${text}\n\n<em>${attributionText}</em><a href="${link}" target="_blank">n8n</a>`;
+		} else {
+			// Markdown and MarkdownV2
+			text = `${text}\n\n_${attributionText}_[n8n](${link})`;
+		}
 	}
 
-	const body = {
+	const body: IDataObject = {
 		chat_id,
 		text,
-
 		disable_web_page_preview: true,
-		parse_mode: 'Markdown',
+		parse_mode: parseMode,
 		reply_markup: {
 			inline_keyboard: [
 				config.options.map((option) => {
@@ -284,6 +294,11 @@ export function createSendAndWaitMessageBody(context: IExecuteFunctions) {
 			],
 		},
 	};
+
+	// Add message_thread_id if specified (for forum topics)
+	if (sendAndWaitOptions.message_thread_id) {
+		body.message_thread_id = sendAndWaitOptions.message_thread_id;
+	}
 
 	return body;
 }

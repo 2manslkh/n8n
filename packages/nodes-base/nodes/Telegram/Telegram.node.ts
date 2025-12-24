@@ -1817,7 +1817,46 @@ export class Telegram implements INodeType {
 					},
 				],
 				'message',
-				undefined,
+				[
+					{
+						displayName: 'Send and Wait Options',
+						name: 'sendAndWaitOptions',
+						type: 'collection',
+						placeholder: 'Add option',
+						default: {},
+						options: [
+							{
+								displayName: 'Message Thread ID',
+								name: 'message_thread_id',
+								type: 'number',
+								default: 0,
+								description:
+									'The unique identifier of the forum topic (for supergroups with topics enabled)',
+							},
+							{
+								displayName: 'Parse Mode',
+								name: 'parse_mode',
+								type: 'options',
+								options: [
+									{
+										name: 'Markdown (Legacy)',
+										value: 'Markdown',
+									},
+									{
+										name: 'MarkdownV2',
+										value: 'MarkdownV2',
+									},
+									{
+										name: 'HTML',
+										value: 'HTML',
+									},
+								],
+								default: 'Markdown',
+								description: 'How to parse the text',
+							},
+						],
+					},
+				],
 				{
 					noButtonStyle: true,
 					defaultApproveLabel: '✅ Approve',
